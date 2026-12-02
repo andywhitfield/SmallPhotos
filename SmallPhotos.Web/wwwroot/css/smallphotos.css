@@ -332,6 +332,20 @@ input.filter-date {
     display: inline;
 }
 
+div.photo-note {
+    display: none;
+}
+
+textarea.photo-note {
+    height: 80px;
+    width: 250px;
+}
+
+div.photo-note-display {
+    white-space: pre;
+    margin-left: 35px;
+}
+
 .leaflet-container span,
 .leaflet-container a,
 .leaflet-container a:link,

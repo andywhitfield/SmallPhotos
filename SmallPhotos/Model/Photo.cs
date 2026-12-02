@@ -25,4 +25,5 @@ public class Photo
     public string? GeoCity { get; set; }
     public string? GeoPrincipalSubdivision { get; set; }
     public string? GeoCountryName { get; set; }
+    public string? Note { get; set; }
 }

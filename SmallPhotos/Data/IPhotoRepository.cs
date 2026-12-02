@@ -25,6 +25,7 @@ public interface IPhotoRepository
     IQueryable<Photo> GetAllWithTag(UserAccount user, string tag);
     Task AddTagAsync(UserAccount user, Photo photo, string tag);
     Task DeleteTagsAsync(UserAccount user, Photo photo);
+    Task AddNoteAsync(UserAccount user, Photo photo, string note);
     IAsyncEnumerable<long> GetIdsByDateRangeAsync(UserAccount user, DateTime from, DateTime to);
     IAsyncEnumerable<Photo> GetPreviousYearPhotosAsync(UserAccount user, DateTimeOffset forDate, int dayRange);
     IAsyncEnumerable<Photo> GetWithGeoLookupRequiredAsync(int maxResultCount);

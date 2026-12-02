@@ -1,7 +1,5 @@
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using SmallPhotos.Data;
 using SmallPhotos.Web.Model.Gallery;
 
@@ -34,6 +32,25 @@ public class PhotoApiController(ILogger<PhotoApiController> logger, IUserAccount
             return BadRequest();
 
         await photoRepository.AddTagAsync(user, photo, addTagRequest.Tag);
+        return Ok();
+    }
+
+    [HttpPost("note/{photoId}")]
+    public async Task<ActionResult> Note(long photoId, AddNoteRequest addNoteRequest)
+    {
+        logger.LogInformation("Adding note to photo {PhotoId}: {AddNoteRequest.Note}", photoId, addNoteRequest.Note);
+        if (string.IsNullOrWhiteSpace(addNoteRequest.Note))
+            return BadRequest();
+
+        var user = await userAccountRepository.GetUserAccountOrNullAsync(User);
+        if (user == null)
+            return BadRequest();
+
+        var photo = await photoRepository.GetAsync(user, photoId);
+        if (photo == null)
+            return BadRequest();
+
+        await photoRepository.AddNoteAsync(user, photo, addNoteRequest.Note);
         return Ok();
     }
 

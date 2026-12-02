@@ -31,6 +31,6 @@ public class MapPageRequestHandler(
         return new(true, photos.Select(p => new PhotoModel(p.PhotoId, "", default, p.Filename ?? "",
             p.RelativePath ?? "", default, p.DateTaken ?? p.FileCreationDateTime, p.FileCreationDateTime,
             false, Array.Empty<string>(), p.Latitude, p.Longitude, p.GeoLocality, p.GeoCity,
-            p.GeoPrincipalSubdivision, p.GeoCountryName)));
+            p.GeoPrincipalSubdivision, p.GeoCountryName, p.Note)));
     }
 }

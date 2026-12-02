@@ -5,7 +5,8 @@ namespace SmallPhotos.Web.Model;
 public class PhotoModel(long photoId, string source, bool isDropboxSource, string filename,
     string filepath, Size size, DateTime dateTaken, DateTime fileCreationDate,
     bool isStarred, IEnumerable<string> tags, double? latitude, double? longitude,
-    string? geoLocality, string? geoCity, string? geoPrincipal, string? geoCountry)
+    string? geoLocality, string? geoCity, string? geoPrincipal, string? geoCountry,
+    string? note)
 {
     private const string _dateFormat = "HH:mm' on 'dddd dd MMMM yyyy";
     private const string _dateFormatShort = "ddd dd MMM yyyy @ HH:mm";
@@ -28,6 +29,7 @@ public class PhotoModel(long photoId, string source, bool isDropboxSource, strin
     public double? GeoLongitude { get; } = longitude;
     public string GeoLocation { get; } = GetGeoLocation(latitude, longitude, geoLocality, geoCity, geoPrincipal, geoCountry);
     public string GeoLocationFull { get; } = GetGeoLocationFull(latitude, longitude, geoLocality, geoCity, geoPrincipal, geoCountry);
+    public string Note { get; } = note ?? "";
 
     private static string GetGeoLocation(double? latitude, double? longitude, string? geoLocality, string? geoCity,
         string? geoPrincipal, string? geoCountry)

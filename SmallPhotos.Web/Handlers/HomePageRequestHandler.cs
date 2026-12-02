@@ -54,7 +54,7 @@ public class HomePageRequestHandler(ILogger<HomePageRequestHandler> logger, IUse
                 p.AlbumSource?.IsDropboxSource ?? false, p.Filename ?? "", p.RelativePath ?? "",
                 user.ThumbnailSize.ToSize(), p.DateTaken ?? p.FileCreationDateTime, p.FileCreationDateTime,
                 starredPhotoIds.Contains(p.PhotoId), [], p.Latitude, p.Longitude, p.GeoLocality, p.GeoCity,
-                p.GeoPrincipalSubdivision, p.GeoCountryName)),
+                p.GeoPrincipalSubdivision, p.GeoCountryName, p.Note)),
             new Pagination(pagedPhotos.Page, pagedPhotos.PageCount),
             user.GalleryShowDetails ?? false,
             photoTakenDate.Min,

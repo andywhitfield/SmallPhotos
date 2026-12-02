@@ -46,5 +46,5 @@ public class GalleryRequestHandler(ILogger<GalleryRequestHandler> logger, IUserA
                 starredPhotos.Contains(photo.PhotoId),
                 user == null ? [] : (await photoRepository.GetTagsAsync(user, photo)).Select(t => t.Tag),
                 photo.Latitude, photo.Longitude, photo.GeoLocality, photo.GeoCity,
-                photo.GeoPrincipalSubdivision, photo.GeoCountryName);
+                photo.GeoPrincipalSubdivision, photo.GeoCountryName, photo.Note);
 }

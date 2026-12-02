@@ -206,6 +206,13 @@ public class PhotoRepository(ILogger<PhotoRepository> logger, TimeProvider timeP
         return context.SaveChangesAsync();
     }
 
+    public Task AddNoteAsync(UserAccount user, Photo photo, string note)
+    {
+        photo.Note = note.Trim();
+        photo.LastUpdateDateTime = timeProvider.GetUtcNow().DateTime;
+        return context.SaveChangesAsync();
+    }
+
     public IAsyncEnumerable<long> GetIdsByDateRangeAsync(UserAccount user, DateTime from, DateTime to)
         => context
             .Photos
