@@ -342,7 +342,7 @@ textarea.photo-note {
 }
 
 div.photo-note-display {
-    white-space: pre;
+    white-space: pre-wrap;
     margin-left: 35px;
 }
 
