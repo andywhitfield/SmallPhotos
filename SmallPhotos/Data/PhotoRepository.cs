@@ -44,6 +44,7 @@ public class PhotoRepository(ILogger<PhotoRepository> logger, TimeProvider timeP
         context
             .Photos!
             .Include(p => p.AlbumSource)
+            .AsNoTracking()
             .Where(p =>
                 p.AlbumSource!.UserAccountId == user.UserAccountId &&
                 p.AlbumSource.DeletedDateTime == null &&
@@ -130,6 +131,7 @@ public class PhotoRepository(ILogger<PhotoRepository> logger, TimeProvider timeP
     public IQueryable<Photo> GetAllStarred(UserAccount user) =>
         context.StarredPhotos!
             .Include(s => s.Photo).ThenInclude(p => p!.AlbumSource)
+            .AsNoTracking()
             .Where(s =>
                 s.UserAccountId == user.UserAccountId &&
                 s.Photo!.DeletedDateTime == null &&
@@ -180,6 +182,7 @@ public class PhotoRepository(ILogger<PhotoRepository> logger, TimeProvider timeP
     public IQueryable<Photo> GetAllWithTag(UserAccount user, string tag) =>
         context.PhotoTags!
             .Include(t => t.Photo).ThenInclude(p => p!.AlbumSource)
+            .AsNoTracking()
             .Where(t =>
                 t.UserAccountId == user.UserAccountId &&
                 t.Tag == tag &&
@@ -208,7 +211,17 @@ public class PhotoRepository(ILogger<PhotoRepository> logger, TimeProvider timeP
 
     public Task AddNoteAsync(UserAccount user, Photo photo, string note)
     {
-        photo.Note = note.Trim();
+        var newNoteValue = note.Trim();
+        if (newNoteValue == "")
+            newNoteValue = null;
+
+        if (photo.Note == newNoteValue)
+        {
+            logger.LogDebug("Note [{NewNoteValue}] not changed, nothing to save", newNoteValue);
+            return Task.CompletedTask;
+        }
+
+        photo.Note = newNoteValue;
         photo.LastUpdateDateTime = timeProvider.GetUtcNow().DateTime;
         return context.SaveChangesAsync();
     }

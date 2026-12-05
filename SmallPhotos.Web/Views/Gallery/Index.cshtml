@@ -81,10 +81,8 @@
         $('#photo-note-save').click(function() {
             let photoId = $('textarea.photo-note').attr('data-photoid');
             let note = $('textarea.photo-note').val();
-            if (!note) {
-                alert('No note entered. Please enter a note and then save.');
-                return;
-            }
+            if (!note)
+                note = '';
 
             let uri = '/api/photoapi/note/' + photoId;
             console.log('adding note to photo ' + photoId + ': ' + note);

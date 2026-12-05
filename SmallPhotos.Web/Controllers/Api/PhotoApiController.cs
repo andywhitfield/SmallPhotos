@@ -39,8 +39,6 @@ public class PhotoApiController(ILogger<PhotoApiController> logger, IUserAccount
     public async Task<ActionResult> Note(long photoId, AddNoteRequest addNoteRequest)
     {
         logger.LogInformation("Adding note to photo {PhotoId}: {AddNoteRequest.Note}", photoId, addNoteRequest.Note);
-        if (string.IsNullOrWhiteSpace(addNoteRequest.Note))
-            return BadRequest();
 
         var user = await userAccountRepository.GetUserAccountOrNullAsync(User);
         if (user == null)
@@ -50,7 +48,7 @@ public class PhotoApiController(ILogger<PhotoApiController> logger, IUserAccount
         if (photo == null)
             return BadRequest();
 
-        await photoRepository.AddNoteAsync(user, photo, addNoteRequest.Note);
+        await photoRepository.AddNoteAsync(user, photo, addNoteRequest.Note ?? "");
         return Ok();
     }
 
