@@ -34,3 +34,4 @@ smallphotos.db*
 appSettings.Development.json
 appSettings.Production.json
 *.log
+.agents/
