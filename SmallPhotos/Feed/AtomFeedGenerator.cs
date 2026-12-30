@@ -17,8 +17,8 @@ public class AtomFeedGenerator(
 
     public async Task<(string Content, string ContentType, Encoding Encoding)> GenerateFeedAsync(string baseUri, UserAccount user, UserFeedDetails userFeedDetails, UserFeed userFeed)
     {
-        var atom = new XDocument(new XDeclaration("1.0", "utf-8", null));
-        var docRoot = new XElement(ns + "feed");
+        XDocument atom = new(new XDeclaration("1.0", "utf-8", null));
+        XElement docRoot = new(ns + "feed");
         var todayDt = timeProvider.GetUtcNow().Date;
         var today = DateOnly.FromDateTime(todayDt);
 
@@ -29,18 +29,22 @@ public class AtomFeedGenerator(
 
         if (userFeedDetails.RecentlyAddedPhotoIds.Length > 0 || userFeedDetails.ReminiscePhotoIds.Length > 0)
         {
-            var entry = new XElement(ns + "entry");
+            XElement entry = new(ns + "entry");
             var itemUri = $"{baseUri}/api/feed/{userFeed.UserFeedIdentifier}/{today:yyyyMMdd}";
             entry.Add(new XElement(ns + "title", $"Small:Photos {Title(userFeedDetails)}"));
             entry.Add(new XElement(ns + "link", new XAttribute("href", baseUri)));
             entry.Add(new XElement(ns + "updated", (userFeed.LastUpdateDateTime ?? userFeed.CreatedDateTime).ToString("O")));
             entry.Add(new XElement(ns + "id", itemUri));
 
-            var content = new XElement(ns + "content", new XAttribute("type", "html"));
+            XElement content = new(ns + "content", new XAttribute("type", "html"));
             StringBuilder itemDescription = new();
 
             await AppendPhotosAsync(itemDescription, user, baseUri, userFeedDetails.RecentlyAddedPhotoIds, "Recently added photos");
+            if (userFeedDetails.RecentlyAddedPhotoIds.Length > 0)
+                itemDescription.Append("<hr/>");
+
             await AppendPhotosAsync(itemDescription, user, baseUri, userFeedDetails.ReminiscePhotoIds, "Reminisce photos");
+            itemDescription.Append("<hr/>");
 
             content.Add(new XCData($"{itemDescription}<p><a href=\"{baseUri}\" target=\"_blank\">Open Small:Photos</a></p>"));
             entry.Add(content);
@@ -56,7 +60,7 @@ public class AtomFeedGenerator(
     {
         if (photoIds.Length > 0)
         {
-            itemDescription.Append("<p><h2>").Append(title).Append("</h2><p>");
+            itemDescription.Append("<p><h2>").Append(title).Append(" (").Append(photoIds.Length).Append(")</h2><p>");
 
             foreach (var photoId in photoIds)
             {
@@ -116,7 +120,7 @@ public class AtomFeedGenerator(
 
     private static string ToXmlString(XDocument xml)
     {
-        using var writer = new Utf8StringWriter();
+        using Utf8StringWriter writer = new();
         xml.Save(writer);
         return writer.ToString();
     }

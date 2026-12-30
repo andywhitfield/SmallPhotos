@@ -95,7 +95,7 @@ public class GeoLocationUpdateServiceTest
 
         DateTime startAt;
         DateTime completedAt;
-        
+
         {
             using var serviceScope = _factory.Services.CreateScope();
             var updateService = serviceScope.ServiceProvider.GetRequiredService<IGeoLocationUpdateService>();
@@ -182,7 +182,7 @@ public class GeoLocationUpdateServiceTest
                 };
             });
 
-        BigDataCloudClient bigDataCloudClient = new("ignored", new HttpClient(mockHttpMessageHandler.Object) { BaseAddress = new("https://dummay.url/data/") });
+        BigDataCloudClient bigDataCloudClient = new("ignored", new HttpClient(mockHttpMessageHandler.Object) { BaseAddress = new("https://dummy.url/") });
         services.Replace(ServiceDescriptor.Scoped(_ => bigDataCloudClient));
 
         services.Replace(ServiceDescriptor.Scoped(_ =>

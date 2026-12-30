@@ -74,6 +74,7 @@ public class FeedControllerTests
         Assert.Contains("feed", feedContent);
         Assert.Contains("title", feedContent);
         Assert.Contains("Small:Photos Reminisce photos", feedContent);
+        Assert.Contains("Reminisce photos (3)", feedContent);
         Assert.DoesNotContain("Small:Photos Recently added photos", feedContent);
         Assert.DoesNotContain("Small:Photos Recently added and Reminisce photos", feedContent);
 
@@ -110,6 +111,8 @@ public class FeedControllerTests
         Assert.DoesNotContain("Small:Photos Reminisce photos", feedContent);
         Assert.DoesNotContain("Small:Photos Recently added photos", feedContent);
         Assert.Contains("Small:Photos Recently added and Reminisce photos", feedContent);
+        Assert.Contains("Recently added photos (1)", feedContent);
+        Assert.Contains("Reminisce photos (3)", feedContent);
 
         Assert.Contains("photo1.jpg", feedContent);
         Assert.Contains("photo2.jpg", feedContent);
