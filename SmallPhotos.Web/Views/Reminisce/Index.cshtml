@@ -4,7 +4,7 @@
 
 <article>
     @if (Model.Photos.Any()) {
-        <div><span>Reminisce: Photos from years gone by</span>
+        <div><span>Reminisce: <select name="from"><option value="all">Photos from years gone by</option><option value="year">Photos in the last year</option></select></span>
         <partial name="~/Views/Shared/_PhotosOnMapForm.cshtml" model="@Model.CurrentView" />
         </div>
 
@@ -20,10 +20,29 @@
         }
         </div>
     } else {
+        if (Model.WithTag == SmallPhotos.Web.Handlers.Models.ReminiscePageRequest.FromYear) {
+        <p>
+            There are no photos taken within the last year.
+            View <a href="/">all your photos</a>.
+        </p>
+        } else {
         <p>
             There are no photos around this time from previous years.
             Once you have photos from at least a year ago, they will show here, so check back again soon!
             View <a href="/">all your photos</a>.
         </p>
+        }
     }
 </article>
+
+@section Scripts {
+<script type="text/javascript">
+$(function() {
+    const fromSelect = $('select[name="from"]');
+    fromSelect.val('@Model.WithTag');
+    fromSelect.on('change', function() {
+        window.location.href = '/reminisce?from=' + $(this).val();
+    });
+});
+</script>
+}

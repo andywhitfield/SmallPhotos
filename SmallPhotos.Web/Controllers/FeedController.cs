@@ -57,7 +57,7 @@ public class FeedController(
             logger.LogDebug("Feed {UserFeedId} has not been updated within the last day, refreshing", userFeed.UserFeedId);
             var now = timeProvider.GetUtcNow();
             var recentlyAdded = userFeed.LastUpdateDateTime != null ? await photoRepository.GetIdsByDateRangeAsync(user, userFeed.LastUpdateDateTime.Value, now.DateTime).ToArrayAsync() : [];
-            var reminisceResponse = await mediator.Send(new ReminiscePageRequest(new(new ClaimsIdentity([new(ClaimTypes.Name, user.Email ?? "")]))));
+            var reminisceResponse = await mediator.Send(new ReminiscePageRequest(new(new ClaimsIdentity([new(ClaimTypes.Name, user.Email ?? "")])), ReminiscePageRequest.FromAll));
             if (!reminisceResponse.IsUserValid)
                 logger.LogWarning("Could not generate as reminisce response for the given user: {UserAccountId}", user.UserAccountId);
 

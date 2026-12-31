@@ -12,13 +12,14 @@ public class ReminisceController(IMediator mediator)
     : Controller
 {
     [HttpGet("~/reminisce")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] string? from)
     {
-        var response = await mediator.Send(new ReminiscePageRequest(User));
+        from = from == ReminiscePageRequest.FromYear ? from : ReminiscePageRequest.FromAll;
+        var response = await mediator.Send(new ReminiscePageRequest(User, from));
         if (!response.IsUserValid)
             return Redirect("~/signin");
 
         return View(new IndexViewModel(HttpContext, response.ThumbnailSize, response.Photos, Pagination.Empty,
-            response.ShowDetails, SelectedView.Reminisce, default, default));
+            response.ShowDetails, SelectedView.Reminisce, default, default, from));
     }
 }

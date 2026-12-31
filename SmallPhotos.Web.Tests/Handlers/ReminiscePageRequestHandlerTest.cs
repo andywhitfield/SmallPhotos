@@ -30,7 +30,24 @@ public class ReminiscePageRequestHandlerTest
     [DataRow("2026-10-07 17:30:00", "21, 22", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27")]
     [DataRow("2026-10-08 18:30:00", "22", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27")]
     [DataRow("2026-10-09 19:30:00", "", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27")]
-    public async Task Should_get_photos_from_previous_years(string now, string photosIncluded, string photosNotIncluded)
+    public Task Should_get_photos_from_previous_years(string now, string photosIncluded, string photosNotIncluded)
+        => Should_get_photos(now, photosIncluded, photosNotIncluded, ReminiscePageRequest.FromAll);
+
+    [TestMethod]
+    [DataRow("2026-09-01 10:20:00", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22", "23, 24, 25, 26, 27")]
+    [DataRow("2025-09-22 10:20:00", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22", "23, 24, 25, 26, 27")]
+    [DataRow("2025-09-21 10:20:00", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21", "22, 23, 24, 25, 26, 27")]
+    [DataRow("2025-09-20 10:20:00", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20", "21, 22, 23, 24, 25, 26, 27")]
+    [DataRow("2025-09-01 10:20:00", "1, 23, 24, 25", "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27")]
+    [DataRow("2025-08-31 10:20:00", "23, 24, 25", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27")]
+    [DataRow("2024-09-03 10:20:00", "23, 24, 25", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27")]
+    [DataRow("2024-08-31 10:20:00", "26, 27", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25")]
+    [DataRow("2023-09-03 10:20:00", "26, 27", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25")]
+    [DataRow("2023-08-31 10:20:00", "", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27")]
+    public Task Should_get_photos_from_current_year(string now, string photosIncluded, string photosNotIncluded)
+        => Should_get_photos(now, photosIncluded, photosNotIncluded, ReminiscePageRequest.FromYear);
+
+    private async Task Should_get_photos(string now, string photosIncluded, string photosNotIncluded, string from)
     {
         _fakeTimeProvider.SetUtcNow(DateTime.ParseExact(now, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
 
@@ -38,7 +55,7 @@ public class ReminiscePageRequestHandlerTest
         var mediator = serviceScope.ServiceProvider.GetRequiredService<IMediator>();
 
         ClaimsIdentity claimsIdentity = new((List<Claim>)[new Claim(ClaimTypes.Name, "test-user-1")], CookieAuthenticationDefaults.AuthenticationScheme);
-        var response = await mediator.Send(new ReminiscePageRequest(new(claimsIdentity)));
+        var response = await mediator.Send(new ReminiscePageRequest(new(claimsIdentity), from));
         Assert.IsTrue(response.IsUserValid);
 
         var photosIncludedList = photosIncluded.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(int.Parse);
@@ -120,6 +137,7 @@ public class ReminiscePageRequestHandlerTest
 
     private async Task CreatePhotoAsync(string filename, DateTime dateTaken)
     {
+        dateTaken = dateTaken.Date.AddMinutes(1);
         using MagickImage img = new(new MagickColor(ushort.MaxValue, 0, 0), 15, 10);
         await img.WriteAsync(Path.Combine(_albumSourceFolder ?? "", "1.jpg"), MagickFormat.Jpeg);
 
