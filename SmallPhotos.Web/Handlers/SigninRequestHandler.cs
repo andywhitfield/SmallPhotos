@@ -25,7 +25,8 @@ public class SigninRequestHandler(ILogger<SigninRequestHandler> logger,
                     .GetUserAccountCredentialsAsync(user)
                     .Select(uac => new PublicKeyCredentialDescriptor(uac.CredentialId))
                     .ToArrayAsync(cancellationToken: cancellationToken),
-                UserVerification = UserVerificationRequirement.Discouraged
+                UserVerification = UserVerificationRequirement.Discouraged,
+                Extensions = new() { Extensions = true }
             }).ToJson();
         }
         else
@@ -34,8 +35,8 @@ public class SigninRequestHandler(ILogger<SigninRequestHandler> logger,
             options = fido2.RequestNewCredential(new()
             {
                 User = new Fido2User() { Id = Encoding.UTF8.GetBytes(request.Email), Name = request.Email, DisplayName = request.Email },
-                ExcludeCredentials = [],
-                AuthenticatorSelection = AuthenticatorSelection.Default,
+                Extensions = new() { CredProps = true },
+                AuthenticatorSelection = new() { ResidentKey = ResidentKeyRequirement.Discouraged, UserVerification = UserVerificationRequirement.Preferred },
                 AttestationPreference = AttestationConveyancePreference.None
             }).ToJson();
         }
